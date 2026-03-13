@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nebula Strike - Login</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="auth-page">
+    <section class="auth-card">
+      <h1>Welcome Back</h1>
+      <p>Log in and continue your run through deep space.</p>
+      <form id="login-form">
+        <input id="email" type="email" placeholder="Email" required />
+        <input
+          id="password"
+          type="password"
+          placeholder="Password"
+          minlength="6"
+          maxlength="64"
+          required
+        />
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p class="auth-message" id="message"></p>
+      <p>No account yet? <a href="/signup">Create one</a></p>
+      <p><a href="/">Back to Start</a></p>
+    </section>
+    <script type="module">
+      import { getCurrentUser, login } from "./api.js";
+
+      const user = await getCurrentUser();
+      if (user) window.location.href = "/game";
+
+      const form = document.getElementById("login-form");
+      const message = document.getElementById("message");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "Logging in...";
+
+        const payload = {
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value.trim()
+        };
+
+        if (payload.password.length < 6 || payload.password.length > 64) {
+          message.style.color = "#fda4af";
+          message.textContent = "Password must be between 6 and 64 characters.";
+          return;
+        }
+
+        try {
+          await login(payload);
+          message.style.color = "#86efac";
+          message.textContent = "Login successful. Redirecting to game...";
+          window.location.href = "/game";
+        } catch (error) {
+          message.style.color = "#fda4af";
+          message.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

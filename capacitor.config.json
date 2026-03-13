@@ -1,0 +1,10 @@
+{
+  "appId": "com.nebulastrike.game",
+  "appName": "Nebula Strike",
+  "webDir": "frontend",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}

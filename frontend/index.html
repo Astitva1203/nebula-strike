@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nebula Strike</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+      <div id="screen-fx"></div>
+      <div id="loading-screen">
+        <div class="loading-card">
+          <h1>Nebula Strike</h1>
+          <div class="loading-orbit"></div>
+          <p id="loading-status">Initializing warp systems...</p>
+          <div class="loading-track">
+            <div id="loading-bar"></div>
+          </div>
+          <p class="loading-percent"><span id="loading-percent">0</span>%</p>
+          <button id="launch-btn" class="btn-primary" disabled>Launch Mission</button>
+        </div>
+      </div>
+      <div id="hud">
+        <div id="mission-banner">Entering Orion Rift...</div>
+        <div id="wave-cinematic" class="wave-cinematic">
+          <h2 id="wave-cinematic-title">Operation Nebula Strike</h2>
+          <p id="wave-cinematic-subtitle">Prepare for jump.</p>
+        </div>
+        <div id="boss-ui" class="boss-ui">
+          <div class="boss-label">Rift Executioner</div>
+          <div class="boss-health-track">
+            <div id="boss-health-bar"></div>
+          </div>
+        </div>
+
+        <div class="hud-left glass-card">
+          <div class="hud-title-row">
+            <span class="hud-tag">MISSION HUD</span>
+            <span id="wave" class="wave-pill">WAVE 1</span>
+          </div>
+          <div class="score-row">
+            <span class="stat-label">Score</span>
+            <span id="score" class="score-big">0</span>
+          </div>
+          <div class="health-wrap">
+            <div id="health-bar"></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-item">Health <strong id="health-value">100</strong></div>
+            <div class="meta-item">Combo <strong id="combo">x1</strong></div>
+            <div class="meta-item">Units <strong id="units">0</strong></div>
+            <div class="meta-item">Power <strong id="powerup">None</strong></div>
+            <div class="meta-item">Dash <strong id="dash-cd">Ready</strong></div>
+            <div class="meta-item">EMP <strong id="emp-cd">Ready</strong></div>
+            <div class="meta-item">Time Warp <strong id="timewarp-cd">Ready</strong></div>
+          </div>
+        </div>
+
+        <aside id="leaderboard" class="glass-card hud-right">
+          <h3>Global Leaderboard</h3>
+          <p id="in-game-best-run" class="tiny-note">Best Run: -</p>
+          <ol id="leaderboard-list"></ol>
+        </aside>
+
+        <div class="hud-bottom glass-strip">
+          <button id="pause-btn">Pause</button>
+          <button id="settings-btn">Settings</button>
+          <button id="graphics-btn">Graphics: Ultra</button>
+          <button id="delete-account-btn" class="btn-danger">Delete Account</button>
+        </div>
+
+        <div class="legal-bar">
+          <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms & Conditions</a>
+          <span>Contact: <a href="mailto:astitvapandey1203@gmail.com">astitvapandey1203@gmail.com</a></span>
+        </div>
+      </div>
+      <div id="mobile-controls">
+        <div class="touch-pad">
+          <div id="touch-joystick" class="touch-joystick" aria-label="Joystick">
+            <div id="touch-stick" class="touch-stick"></div>
+          </div>
+          <button id="touch-up" aria-label="Move Up">&#9650;</button>
+          <div class="touch-middle">
+            <button id="touch-left" aria-label="Move Left">&#9664;</button>
+            <button id="touch-right" aria-label="Move Right">&#9654;</button>
+          </div>
+          <button id="touch-down" aria-label="Move Down">&#9660;</button>
+        </div>
+        <div class="touch-actions">
+          <button id="touch-fire" aria-label="Fire">FIRE</button>
+        </div>
+      </div>
+      <div id="game-over">
+        <div class="game-over-card">
+          <h2 id="game-over-title">Mission Failed</h2>
+          <p id="game-over-wave">Reached Wave 1</p>
+          <p>Final Score: <strong id="final-score">0</strong></p>
+          <p id="game-over-note">Scores are being synced to the leaderboard...</p>
+          <button id="restart-btn" class="btn-primary">Restart</button>
+        </div>
+      </div>
+      <section id="credits-roll" class="credits-roll">
+        <div class="credits-card">
+          <h3>Nebula Strike</h3>
+          <p>Campaign Complete</p>
+          <p>Orion Rift secured by your command.</p>
+          <p>Final score and units have been recorded.</p>
+          <p>Thank you for defending humanity.</p>
+        </div>
+      </section>
+      <section id="settings-modal" class="settings-modal hidden">
+        <div class="settings-card">
+          <div class="settings-head">
+            <h3>Account Settings</h3>
+            <button id="close-settings-btn" type="button">Close</button>
+          </div>
+          <form id="profile-form" class="settings-form">
+            <h4>Profile</h4>
+            <input id="settings-username" type="text" placeholder="Username" minlength="3" maxlength="20" required />
+            <input id="settings-email" type="email" placeholder="Email" required />
+            <button class="btn-primary" type="submit">Save Profile</button>
+          </form>
+          <form id="password-form" class="settings-form">
+            <h4>Change Password</h4>
+            <input id="current-password" type="password" placeholder="Current Password" minlength="6" maxlength="64" required />
+            <input id="new-password" type="password" placeholder="New Password" minlength="6" maxlength="64" required />
+            <button class="btn-primary" type="submit">Update Password</button>
+          </form>
+          <div class="settings-form">
+            <h4>Mobile Controls</h4>
+            <label for="control-layout">Layout</label>
+            <select id="control-layout">
+              <option value="left-stick">Left Stick</option>
+              <option value="right-stick">Right Stick</option>
+            </select>
+            <label for="control-scale">Control Scale</label>
+            <input id="control-scale" type="range" min="0.8" max="1.4" step="0.05" value="1" />
+          </div>
+          <div class="settings-form">
+            <h4>Accessibility</h4>
+            <label for="color-mode">Color Mode</label>
+            <select id="color-mode">
+              <option value="standard">Standard</option>
+              <option value="protanopia-safe">Protanopia Safe</option>
+              <option value="deuteranopia-safe">Deuteranopia Safe</option>
+            </select>
+            <label><input id="large-hud" type="checkbox" /> Large HUD</label>
+            <label><input id="reduced-motion-toggle" type="checkbox" /> Reduced Motion</label>
+            <label><input id="aim-assist-toggle" type="checkbox" checked /> Aim Assist</label>
+            <label><input id="haptics-toggle" type="checkbox" checked /> Haptics</label>
+            <label><input id="left-handed-toggle" type="checkbox" /> Left-handed Layout</label>
+          </div>
+          <div class="settings-form">
+            <h4>Keybinds</h4>
+            <input id="bind-left" type="text" placeholder="Left (e.g. ArrowLeft)" />
+            <input id="bind-right" type="text" placeholder="Right (e.g. ArrowRight)" />
+            <input id="bind-up" type="text" placeholder="Up (e.g. ArrowUp)" />
+            <input id="bind-down" type="text" placeholder="Down (e.g. ArrowDown)" />
+            <input id="bind-shoot" type="text" placeholder="Shoot (e.g. Space)" />
+            <input id="bind-dash" type="text" placeholder="Dash (e.g. KeyQ)" />
+            <input id="bind-emp" type="text" placeholder="EMP (e.g. KeyE)" />
+            <input id="bind-timewarp" type="text" placeholder="Time Warp (e.g. KeyR)" />
+          </div>
+          <div class="settings-form">
+            <h4>Loadout</h4>
+            <input id="loadout-name" type="text" maxlength="32" placeholder="Loadout Name" />
+            <select id="loadout-weapon">
+              <option value="pulse">Pulse Cannon</option>
+              <option value="rail">Rail Lance</option>
+              <option value="scatter">Scatter Burst</option>
+            </select>
+            <select id="loadout-utility">
+              <option value="stabilizer">Stabilizer</option>
+              <option value="overdrive">Overdrive</option>
+              <option value="reflector">Reflector</option>
+            </select>
+            <select id="loadout-passive">
+              <option value="repair-drones">Repair Drones</option>
+              <option value="salvager">Salvager</option>
+              <option value="tactician">Tactician</option>
+            </select>
+          </div>
+          <button id="logout-btn" type="button">Sign Out</button>
+          <p id="settings-message" class="auth-message"></p>
+        </div>
+      </section>
+      <section id="tutorial-overlay" class="tutorial-overlay hidden">
+        <div class="tutorial-card">
+          <h3>Operation Briefing</h3>
+          <p>Arrow keys / WASD to maneuver. Space to fire.</p>
+          <p>`Q` Dash, `E` EMP pulse, `R` Time Warp.</p>
+          <p>Use the mobile joystick to steer and fire controls on touch devices.</p>
+          <p>Protect the Orion Rift corridor and complete mission objectives each wave.</p>
+          <button id="tutorial-close" class="btn-primary" type="button">Begin Mission</button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
+

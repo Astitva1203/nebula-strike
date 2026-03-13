@@ -1,0 +1,10 @@
+{
+  "name": "Nebula Strike",
+  "short_name": "Nebula",
+  "description": "Defend the Orion Rift in a story-driven 3D arcade campaign.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050814",
+  "theme_color": "#0a1b3a",
+  "icons": []
+}

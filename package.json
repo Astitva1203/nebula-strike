@@ -1,0 +1,42 @@
+{
+  "name": "nebula-strike",
+  "version": "1.0.0",
+  "description": "Nebula Strike - Full-stack 3D space shooter game",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "lint": "eslint backend frontend --ext .js",
+    "format": "prettier --write \"backend/**/*.js\" \"frontend/**/*.js\" \"config/**/*.js\"",
+    "test": "node tests/run-tests.js"
+  },
+  "keywords": [
+    "threejs",
+    "game",
+    "node",
+    "express",
+    "mongodb",
+    "jwt"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "ms": "^2.1.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.2.0",
+    "@capacitor/cli": "^8.2.0",
+    "@capacitor/core": "^8.2.0",
+    "eslint": "^9.22.0",
+    "nodemon": "^3.1.9",
+    "prettier": "^3.5.3"
+  }
+}

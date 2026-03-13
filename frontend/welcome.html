@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nebula Strike - Home</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="start-page">
+    <div class="start-bg-grid"></div>
+    <div class="start-glow start-glow-a"></div>
+    <div class="start-glow start-glow-b"></div>
+    <main class="home-shell">
+      <section class="home-hero glass-card">
+        <p class="chip">NEXT-GEN SPACE ACTION</p>
+        <h1>Nebula Strike</h1>
+        <p class="lead">
+          Defend the Orion Rift in a vibrant 3D arcade warzone. Survive escalating waves, stack combos,
+          and climb the global leaderboard.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="play-btn" type="button">Play Mission</button>
+          <button class="btn-secondary" id="open-auth-btn" type="button">Sign In / Sign Up</button>
+        </div>
+        <p id="start-message" class="start-message">Guest mode is available. Sign in only when you want your scores saved.</p>
+        <div class="story-block glass-mini">
+          <h3>Story</h3>
+          <p>
+            The Rift core is destabilizing. Every wave is a deep-space breach. Hold the line and become
+            the pilot everyone remembers.
+          </p>
+        </div>
+      </section>
+
+      <section class="home-side">
+        <article class="glass-card side-card">
+          <h3>Pilot Details</h3>
+          <p id="home-user-state">Guest Mode: You are not signed in.</p>
+          <div id="home-user-details" style="display:none;">
+            <p><strong>Username:</strong> <span id="home-username">-</span></p>
+            <p><strong>Email:</strong> <span id="home-email">-</span></p>
+            <p><strong>Units:</strong> <span id="home-units">0</span></p>
+            <p><strong>Current Ship:</strong> <span id="home-current-ship">Nova Spear</span></p>
+          </div>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Ship Hangar</h3>
+          <div id="ship-cards"></div>
+          <p id="ship-message" class="auth-message"></p>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Global Leaderboard</h3>
+          <label class="tiny-label" for="season-select">Season</label>
+          <select id="season-select"></select>
+          <ol id="home-leaderboard"></ol>
+          <p id="home-rank" class="auth-message"></p>
+          <p id="home-best-run" class="auth-message"></p>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Rift Command Upgrades</h3>
+          <div id="upgrade-actions" class="upgrade-actions"></div>
+          <p id="upgrade-message" class="auth-message"></p>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Campaign Contracts</h3>
+          <div id="contract-cards"></div>
+          <p id="contract-message" class="auth-message"></p>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Pilot Achievements</h3>
+          <ul id="achievement-list"></ul>
+        </article>
+
+        <article class="glass-card side-card">
+          <h3>Command Telemetry</h3>
+          <div id="telemetry-panel"></div>
+        </article>
+      </section>
+    </main>
+    <section id="auth-merge" class="auth-merge hidden">
+      <div class="auth-merge-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="tab-btn active" type="button">Sign In</button>
+          <button id="tab-signup" class="tab-btn" type="button">Create Account</button>
+          <button id="close-auth-btn" class="tab-close" type="button">Close</button>
+        </div>
+        <form id="login-form" class="auth-form active">
+          <input id="login-email" type="email" placeholder="Email" required />
+          <input id="login-password" type="password" placeholder="Password" minlength="6" maxlength="64" required />
+          <button class="btn-primary" type="submit">Sign In</button>
+        </form>
+        <form id="signup-form" class="auth-form">
+          <input id="signup-username" type="text" placeholder="Username" minlength="3" maxlength="20" required />
+          <input id="signup-email" type="email" placeholder="Email" required />
+          <input id="signup-password" type="password" placeholder="Password" minlength="6" maxlength="64" required />
+          <button class="btn-primary" type="submit">Create Account</button>
+        </form>
+        <p id="auth-message" class="auth-message"></p>
+      </div>
+    </section>
+    <div class="home-legal-bar">
+      <a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms & Conditions</a>
+      <span>Contact: <a href="mailto:astitvapandey1203@gmail.com">astitvapandey1203@gmail.com</a></span>
+    </div>
+    <script type="module">
+      import {
+        applyUpgrade,
+        claimContract,
+        fetchAchievements,
+        fetchBestRun,
+        fetchContracts,
+        fetchLeaderboard,
+        fetchMyRank,
+        fetchProgression,
+        fetchSeasons,
+        fetchTelemetry,
+        getCurrentUser,
+        getShipCatalog,
+        login,
+        selectShip,
+        signup,
+        unlockShip
+      } from "./api.js";
+
+      const playBtn = document.getElementById("play-btn");
+      const openAuthBtn = document.getElementById("open-auth-btn");
+      const closeAuthBtn = document.getElementById("close-auth-btn");
+      const authMerge = document.getElementById("auth-merge");
+      const startMessage = document.getElementById("start-message");
+      const authMessage = document.getElementById("auth-message");
+      const homeState = document.getElementById("home-user-state");
+      const homeDetails = document.getElementById("home-user-details");
+      const homeUsername = document.getElementById("home-username");
+      const homeEmail = document.getElementById("home-email");
+      const homeUnits = document.getElementById("home-units");
+      const homeCurrentShip = document.getElementById("home-current-ship");
+      const homeLeaderboard = document.getElementById("home-leaderboard");
+      const homeRank = document.getElementById("home-rank");
+      const homeBestRun = document.getElementById("home-best-run");
+      const shipCards = document.getElementById("ship-cards");
+      const shipMessage = document.getElementById("ship-message");
+      const upgradeActions = document.getElementById("upgrade-actions");
+      const upgradeMessage = document.getElementById("upgrade-message");
+      const contractCards = document.getElementById("contract-cards");
+      const contractMessage = document.getElementById("contract-message");
+      const achievementList = document.getElementById("achievement-list");
+      const telemetryPanel = document.getElementById("telemetry-panel");
+      const seasonSelect = document.getElementById("season-select");
+      const tabLogin = document.getElementById("tab-login");
+      const tabSignup = document.getElementById("tab-signup");
+      const loginForm = document.getElementById("login-form");
+      const signupForm = document.getElementById("signup-form");
+      let activeUser = null;
+      let selectedSeason = null;
+
+      const setTab = (tab) => {
+        const isLogin = tab === "login";
+        tabLogin.classList.toggle("active", isLogin);
+        tabSignup.classList.toggle("active", !isLogin);
+        loginForm.classList.toggle("active", isLogin);
+        signupForm.classList.toggle("active", !isLogin);
+        authMessage.textContent = "";
+      };
+
+      const renderHomeUser = (user) => {
+        if (!user) {
+          homeState.textContent = "Guest Mode: You are not signed in.";
+          homeDetails.style.display = "none";
+          playBtn.textContent = "Play Mission";
+          shipCards.innerHTML = "<p>Sign in to unlock and select ships.</p>";
+          upgradeActions.innerHTML = "<p>Sign in to unlock command upgrades.</p>";
+          contractCards.innerHTML = "<p>Sign in to accept contracts.</p>";
+          homeRank.textContent = "Sign in to track seasonal rank.";
+          homeBestRun.textContent = "";
+          achievementList.innerHTML = "<li>Sign in to unlock achievements.</li>";
+          telemetryPanel.innerHTML = "<p>Telemetry available after missions are logged.</p>";
+          return;
+        }
+        homeState.textContent = "Signed in pilot ready for launch.";
+        homeDetails.style.display = "block";
+        homeUsername.textContent = user.username;
+        homeEmail.textContent = user.email;
+        homeUnits.textContent = String(user.units || 0);
+        const catalog = getShipCatalog();
+        const selected = catalog.find((s) => s.id === user.currentShip);
+        homeCurrentShip.textContent = selected?.name || "Nova Spear";
+        playBtn.textContent = "Continue Mission";
+        renderShips(user);
+        renderProgression();
+        renderContracts();
+        loadMyRank();
+        loadBestRun();
+        loadAchievements();
+        loadTelemetry();
+      };
+
+      const renderProgression = async () => {
+        if (!activeUser) return;
+        try {
+          const progression = await fetchProgression();
+          const { upgrades, nextCosts } = progression;
+          const categories = [
+            { id: "weapon", title: "Weapon Matrix" },
+            { id: "hull", title: "Hull Integrity" },
+            { id: "utility", title: "Utility Core" }
+          ];
+          upgradeActions.innerHTML = "";
+          categories.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "ship-card";
+            const level = upgrades?.[item.id] || 0;
+            const cost = nextCosts?.[item.id] || 0;
+            row.innerHTML = `<div><strong>${item.title}</strong><div>Level ${level}/5</div></div>`;
+            const btn = document.createElement("button");
+            btn.className = "btn-secondary";
+            btn.textContent = level >= 5 ? "Maxed" : `Upgrade ${cost}`;
+            btn.disabled = level >= 5;
+            btn.addEventListener("click", async () => {
+              try {
+                const data = await applyUpgrade(item.id);
+                activeUser = data.user;
+                renderHomeUser(activeUser);
+                upgradeMessage.style.color = "#86efac";
+                upgradeMessage.textContent = data.message || "Upgrade applied.";
+              } catch (error) {
+                upgradeMessage.style.color = "#fda4af";
+                upgradeMessage.textContent = error.message;
+              }
+            });
+            row.appendChild(btn);
+            upgradeActions.appendChild(row);
+          });
+        } catch (error) {
+          upgradeMessage.textContent = error.message || "Unable to load upgrades.";
+        }
+      };
+
+      const renderContracts = async () => {
+        if (!activeUser) return;
+        try {
+          const data = await fetchContracts();
+          const contracts = data.contracts || {};
+          contractCards.innerHTML = "";
+
+          ["daily", "weekly"].forEach((type) => {
+            const c = contracts[type];
+            if (!c || !c.id) return;
+            const row = document.createElement("div");
+            row.className = "ship-card";
+            row.innerHTML = `
+              <div>
+                <strong>${type === "daily" ? "Daily Patrol" : "Weekly Defense"}</strong>
+                <div>${c.title}</div>
+                <div>${c.progress}/${c.target} | Reward ${c.rewardUnits} units</div>
+              </div>
+            `;
+            const btn = document.createElement("button");
+            const complete = c.progress >= c.target;
+            btn.className = complete ? "btn-primary" : "btn-secondary";
+            btn.textContent = c.claimed ? "Claimed" : complete ? "Claim Reward" : "In Progress";
+            btn.disabled = c.claimed || !complete;
+            btn.addEventListener("click", async () => {
+              try {
+                const out = await claimContract(type);
+                activeUser = out.user || activeUser;
+                contractMessage.style.color = "#86efac";
+                contractMessage.textContent = out.message || "Reward claimed.";
+                renderHomeUser(activeUser);
+              } catch (error) {
+                contractMessage.style.color = "#fda4af";
+                contractMessage.textContent = error.message;
+              }
+            });
+            row.appendChild(btn);
+            contractCards.appendChild(row);
+          });
+        } catch (error) {
+          contractMessage.textContent = error.message || "Unable to load contracts.";
+        }
+      };
+
+      const renderShips = (user) => {
+        const catalog = getShipCatalog();
+        shipCards.innerHTML = "";
+        catalog.forEach((ship) => {
+          const unlocked = (user.unlockedShips || []).includes(ship.id);
+          const card = document.createElement("div");
+          card.className = "ship-card";
+          card.innerHTML = `
+            <div>
+              <strong>${ship.name}</strong>
+              <div>${ship.id === "starter" ? "Starter" : `${ship.cost} Units`}</div>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          if (!unlocked) {
+            btn.textContent = `Unlock ${ship.cost}`;
+            btn.className = "btn-secondary";
+            btn.addEventListener("click", async () => {
+              shipMessage.textContent = "Unlocking ship...";
+              try {
+                const data = await unlockShip(ship.id);
+                activeUser = data.user;
+                renderHomeUser(activeUser);
+                shipMessage.style.color = "#86efac";
+                shipMessage.textContent = data.message || "Ship unlocked.";
+              } catch (error) {
+                shipMessage.style.color = "#fda4af";
+                shipMessage.textContent = error.message;
+              }
+            });
+          } else {
+            const selected = user.currentShip === ship.id;
+            btn.textContent = selected ? "Selected" : "Select";
+            btn.disabled = selected;
+            btn.addEventListener("click", async () => {
+              shipMessage.textContent = "Selecting ship...";
+              try {
+                const data = await selectShip(ship.id);
+                activeUser = data.user;
+                renderHomeUser(activeUser);
+                shipMessage.style.color = "#86efac";
+                shipMessage.textContent = data.message || "Ship selected.";
+              } catch (error) {
+                shipMessage.style.color = "#fda4af";
+                shipMessage.textContent = error.message;
+              }
+            });
+          }
+          card.appendChild(btn);
+          shipCards.appendChild(card);
+        });
+      };
+
+      const loadSeasons = async () => {
+        try {
+          const data = await fetchSeasons();
+          seasonSelect.innerHTML = "";
+          (data.seasons || []).forEach((season) => {
+            const opt = document.createElement("option");
+            opt.value = season;
+            opt.textContent = season;
+            seasonSelect.appendChild(opt);
+          });
+          selectedSeason = selectedSeason || data.currentSeason || data.seasons?.[0] || null;
+          if (selectedSeason) seasonSelect.value = selectedSeason;
+        } catch {
+          seasonSelect.innerHTML = "<option value=''>Current</option>";
+          selectedSeason = null;
+        }
+      };
+
+      const loadLeaderboard = async () => {
+        try {
+          const rows = await fetchLeaderboard({ season: selectedSeason || undefined });
+          homeLeaderboard.innerHTML = "";
+          if (!rows.length) {
+            homeLeaderboard.innerHTML = "<li>No missions logged yet.</li>";
+            return;
+          }
+          rows.forEach((row, index) => {
+            const li = document.createElement("li");
+            li.textContent = `#${index + 1} ${row.username} - ${row.score}`;
+            homeLeaderboard.appendChild(li);
+          });
+        } catch {
+          homeLeaderboard.innerHTML = "<li>Leaderboard unavailable.</li>";
+        }
+      };
+
+      const loadMyRank = async () => {
+        if (!activeUser) return;
+        try {
+          const data = await fetchMyRank(selectedSeason || undefined);
+          if (!data?.rank) {
+            homeRank.textContent = "No ranked run yet this season.";
+            return;
+          }
+          homeRank.textContent = `Season ${data.season} rank: #${data.rank}`;
+        } catch {
+          homeRank.textContent = "Rank unavailable right now.";
+        }
+      };
+
+      const loadBestRun = async () => {
+        if (!activeUser) return;
+        try {
+          const data = await fetchBestRun(selectedSeason || undefined);
+          if (!data?.bestRun) {
+            homeBestRun.textContent = "No best run yet for selected season.";
+            return;
+          }
+          homeBestRun.textContent = `Best Run: ${data.bestRun.score} pts, Wave ${data.bestRun.waveReached}`;
+        } catch {
+          homeBestRun.textContent = "Best run unavailable.";
+        }
+      };
+
+      const loadAchievements = async () => {
+        if (!activeUser) return;
+        try {
+          const data = await fetchAchievements();
+          achievementList.innerHTML = "";
+          const list = data.achievements || [];
+          if (!list.length) {
+            achievementList.innerHTML = "<li>No badges yet. Complete contracts and objectives.</li>";
+            return;
+          }
+          list.forEach((badge) => {
+            const li = document.createElement("li");
+            li.textContent = badge;
+            achievementList.appendChild(li);
+          });
+        } catch {
+          achievementList.innerHTML = "<li>Achievements unavailable.</li>";
+        }
+      };
+
+      const loadTelemetry = async () => {
+        try {
+          const data = await fetchTelemetry(selectedSeason || undefined);
+          telemetryPanel.innerHTML = `
+            <p><strong>Total Runs:</strong> ${data.totalRuns}</p>
+            <p><strong>Completion Rate:</strong> ${data.completionRate}%</p>
+            <p><strong>Average Wave:</strong> ${data.avgWave}</p>
+            <p><strong>Ability Usage:</strong> Dash ${data.avgAbilityUsage.dash}, EMP ${data.avgAbilityUsage.emp}, Time Warp ${data.avgAbilityUsage.timeWarp}</p>
+          `;
+        } catch {
+          telemetryPanel.innerHTML = "<p>Telemetry unavailable.</p>";
+        }
+      };
+
+      playBtn.addEventListener("click", async () => {
+        playBtn.disabled = true;
+        activeUser = await getCurrentUser();
+        if (activeUser) {
+          window.location.href = "/game";
+          return;
+        }
+        startMessage.textContent = "You can browse home as guest. Sign in from Pilot Access when ready to play.";
+        authMerge.classList.remove("hidden");
+        playBtn.disabled = false;
+      });
+
+      openAuthBtn.addEventListener("click", () => authMerge.classList.remove("hidden"));
+      closeAuthBtn.addEventListener("click", () => authMerge.classList.add("hidden"));
+      tabLogin.addEventListener("click", () => setTab("login"));
+      tabSignup.addEventListener("click", () => setTab("signup"));
+      seasonSelect.addEventListener("change", async () => {
+        selectedSeason = seasonSelect.value || null;
+        await loadLeaderboard();
+        await loadMyRank();
+        await loadBestRun();
+        await loadTelemetry();
+      });
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        authMessage.textContent = "Signing in...";
+        try {
+          await login({
+            email: document.getElementById("login-email").value.trim(),
+            password: document.getElementById("login-password").value
+          });
+          activeUser = await getCurrentUser();
+          renderHomeUser(activeUser);
+          authMerge.classList.add("hidden");
+          startMessage.textContent = "Welcome back pilot. Press Play Mission to launch.";
+        } catch (error) {
+          authMessage.textContent = error.message;
+        }
+      });
+
+      signupForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        authMessage.textContent = "Creating account...";
+        try {
+          await signup({
+            username: document.getElementById("signup-username").value.trim(),
+            email: document.getElementById("signup-email").value.trim(),
+            password: document.getElementById("signup-password").value
+          });
+          activeUser = await getCurrentUser();
+          renderHomeUser(activeUser);
+          authMerge.classList.add("hidden");
+          startMessage.textContent = "Account created. Press Play Mission to launch your first mission.";
+        } catch (error) {
+          authMessage.textContent = error.message;
+        }
+      });
+
+      const boot = async () => {
+        await loadSeasons();
+        activeUser = await getCurrentUser();
+        renderHomeUser(activeUser);
+        await loadLeaderboard();
+      };
+      boot();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
